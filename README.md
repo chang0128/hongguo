@@ -1,319 +1,46 @@
-<div align="center">
-
-[⭐ 如果喜欢该项目，欢迎 Star 🌟](https://github.com/KEJIYUNB/hongguo)
-
-[![GitHub stars](https://img.shields.io/github/stars/KEJIYUNB/hongguo?style=social)](https://github.com/KEJIYUNB/hongguo/stargazers)
-
-# 红果综合模块
-
-**让观看更专注，让界面更简洁。**
-
-基于 **libxposed API 102** 开发的 Android Xposed / LSPosed 模块，  
-为红果短剧客户端提供界面精简、播放优化和个性化设置。
-
-[![GitHub](https://img.shields.io/badge/GitHub-KEJIYUNB%2Fhongguo-181717?style=flat-square&logo=github)](https://github.com/KEJIYUNB/hongguo)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Release](https://img.shields.io/badge/Download-Release-2ea44f?style=flat-square&logo=github)](https://github.com/KEJIYUNB/hongguo/releases)
-[![Telegram](https://img.shields.io/badge/Telegram-Kmodify-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/Kmodify)
-[![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#环境要求)
-[![libxposed](https://img.shields.io/badge/libxposed-API%20102-blue?style=flat-square)](#环境要求)
-
-**[查看发布版本](https://github.com/KEJIYUNB/hongguo/releases)** ·
-**[加入 Telegram 频道](https://t.me/Kmodify)**
-
-</div>
-
----
-
-## 项目简介
-
-**红果综合模块**是一款面向红果短剧客户端的 Xposed / LSPosed 模块。
-
-模块提供设置面板，可按需调整视频页面、互动控件、播放行为及部分客户端界面。同时使用 DexKit 辅助查询部分目标，并缓存解析结果。
-
-| 项目 | 当前源码配置 |
-| :--- | :--- |
-| 模块包名 | `xyz.kejiyu.hongguo` |
-| 模块版本 | `1.1.2` |
-| Version Code | `20261220` |
-| 最低 Android 版本 | Android 10（API 29） |
-| Xposed 接口 | libxposed API 102 |
-
-> 以上版本信息来自当前源码。实际安装的 APK 或 GitHub Release 版本，请以对应安装包或发布页面为准。
-
-首次安装且没有旧配置时，模块总开关默认关闭；“解锁 VIP”“拦截广告 / 挂件”“显示 VIP 图标”三项的缺省值为开启，其余可选功能默认关闭，实际效果仍受模块总开关控制。升级已有安装时保留已保存的开启／关闭选择，请以实际设置状态为准。
-
----
-
-## 当前适配版本
-
-| 客户端 | 包名 | 源码中配置的适配版本 | Version Code |
-| :--- | :--- | :--- | :--- |
-| 红果免费短剧（国内版） | `com.phoenix.read` | `7.5.1.17` | `75117` |
-| 红果短剧（海外版） | `com.phoenix.read.oversea.gp` | `7.4.3.32` | `74332` |
-
-> **兼容性说明**
->
-> - 客户端更新后，类名、方法、布局或业务逻辑可能发生变化，部分功能可能失效。
-> - 自动查询可以辅助定位部分目标，但不保证适配任意客户端版本。
-> - 国内版与海外版的界面结构不同，各项功能的实际效果可能存在差异。
-> - 源码中配置了适配版本，不代表所有功能均已在对应设备上完成真机验证。
-
----
-
-## 功能特性
-
-### 1.1.2 新增功能与修复
-
-·适配
-国内7.5.1.17版本
-
-·新增
-启动界面可选择顶部频道或者是底部tab栏的某个界面
-
-### 1.1.1 新增功能与修复
-
-当前源码版本为 **1.1.1**（Version Code **20261217**），国内版适配基准仍为 `7.4.9.64 / 74964`，海外版仍为 `7.4.3.32 / 74332`。
-
-- **广告页拦截修复**：广告 Activity 拦截改为先执行原 `onCreate` 再关闭页面，避免拦截后返回空结果引发宿主异常；补充 AdSlotBlock 回归测试。
-- **免框架独立版（standalone，阶段 1）**：新增 `standalone/` 目录，把模块做成不依赖 LSPosed / NPatch 的集成包的入口骨架：改宿主 Manifest 的 Application 入口、只读探针日志、构建与校验工具。阶段 1 没有任何 hook，只验证无框架能否跑起来；签名与官方不同，不能覆盖安装。详见 `standalone/README.md`。
-
-### 1.1.0 新增功能与修复
-
-当前源码版本为 **1.1.0**（Version Code **20261216**），国内版适配基准更新为 `7.4.9.64 / 74964`，海外版仍为 `7.4.3.32 / 74332`。
-
-- **视频保存到相册**：分享面板新增保存入口；原片已有的水印会保留。
-- **解除弹幕输入字数限制**：取消发布框本地 30 字限制，重新打开输入框生效；实际发送长度由平台决定。
-- **设置面板搜索**：可按功能名或关键词搜索设置项。
-- **广告位拦截**：按广告位分类提供独立拦截开关。
-- **固定进度条位置**：上下滑动时进度条留在原位，停稳后显示当前视频的进度。
-- **源码结构拆分**：原 `Hooks.kt` 的安装与逻辑代码拆分到 `hooks/install/` 与 `hooks/logic/`，并补充面板搜索、分享入口、视频保存等回归测试与校验工具。
-- **按题材标签屏蔽推荐**：读取宿主原生下发的题材分类标签（如玄幻、爱情）做精确匹配过滤，支持搜索、逐条移除和批量添加过滤词；卡片未带标签时不拦截。（功能源自 buhaoye 的 PR #10，移植适配到 1.1.0 结构）
-- **按视频类型屏蔽推荐**：按原生视频类型过滤推荐流，默认可屏蔽漫剧、动态漫剧。（同源自 PR #10）
-- **首页频道真实移除**：隐藏的首页频道从分页中实际移除，不再滑到已隐藏频道。（同源自 PR #10）
-- **屏蔽信息流小游戏推荐**：移除刷视频时插入的小游戏卡片，默认关闭。
-
-### 1.0.9 新增功能与修复
-
-该版本源码为 **1.0.9**（Version Code **20261209**）。以下内容相对仓库 `1.0.8 / 20261206` 源码整理，模块签名配置与目标客户端版本不变。
-
-- **我的页面右侧栏自定义屏蔽**：从当前原生列表发现侧栏入口，支持逐项选择、保存和恢复；受模块总开关及对应功能开关控制。
-- **个人功能区屏蔽**：支持隐藏“编辑资料”下方的整块个人功能区，或按当前发现的功能入口逐项选择，保留整块模式与自定义模式之间的切换和恢复。
-- **最高画质选择修复**：按当前视频可用的原生画质列表选择已识别的最高档，避免主动重配整个播放引擎；保留连续刷视频加载与未知画质的安全回退。
-- **帧刷新队列修复**：隔离刷新期间新增事件，去重并限制待处理根节点，避免遍历时修改集合引发异常；后台、销毁及窗口切换时清理或拒绝过期任务。
-- **横屏自动全屏可靠性**：不再以系统自动旋转开关作为触发前提；补齐查询晚于首页恢复时的会话交接、窗口焦点恢复、可见原生控制器发现及一次有界首包恢复，避免依赖先手动全屏激活。直接读取加速度传感器方向，拒绝过期、无效和晚到回调，保留原生视频资格、分屏／画中画、手动全屏及退出归属保护。不修改系统旋转设置，也不强制拉伸竖版视频。
-- **三项缺省值调整**：“解锁 VIP”“拦截广告 / 挂件”“显示 VIP 图标”在偏好缺失时默认开启，不覆盖已有手动关闭选择，不改变模块总开关和其他开关的缺省值，也不代表服务端会员状态变化。
-- **查询与回归工具**：补充目标字段、结构校验、缓存隔离，以及个人功能区、右侧栏、画质、帧刷新、自动全屏和缺省值回归测试；保留失败校验，不把未命中标记为成功。
-- **NPatch 使用提醒**：不要同时使用 LSPosed 与 NPatch 对同一客户端重复注入本模块。若遇到“查询未完成／关键入口未通过结构校验”，先核对注入来源和原包版本；不要通过清空用户配置或放宽结构校验来隐藏失败。
-
-上述功能仍以当前适配版本和实际原生页面结构为前提。源码回归与 JVM／Robolectric 模拟不等于两版客户端真机验收，不保证设备首次横放一定低于一秒，也不代表服务端检测已被绕过。
-
-### 1.0.8 新增功能与修复
-
-当前源码版本为 **1.0.8**（Version Code **20261206**）。以下内容对比仓库此前的 `1.0.7 / 20261203` 源码整理，不把已经存在的横屏自动全屏、频道屏蔽或内容过滤重复列为新增功能。
-
-#### 新增功能
-
-- **启动暂停与最近观看保护**：新增“打开后不自动播放”，冷启动保持暂停，并提供独立的“暂停不入最近观看”扩展。主动点击当前视频或从历史记录手动打开作品后解除本次启动保护，恢复播放及正常历史记录；不是删除已经保存的历史。开启启动暂停后需重启客户端。
-- **视频留白纯色背景**：可自定义播放器上下及四周留白的颜色，支持拖动调色板、色相／饱和度／明度调节、六位 `#RRGGBB` 输入和快捷色；预览可撤销。只修改已识别的原生背景容器，不裁剪视频，也不能改变视频文件内部的黑边。
-- **状态栏按页面保留**：隐藏状态栏时，可为剧场、我的、设置等界面设置例外，并支持添加当前界面或手动填写 Activity／Fragment。新增实验性的“状态栏自动明暗”，根据当前窗口顶部背景切换黑白图标，不改变视频内容或状态栏显隐。
-- **全屏双击评论扩展**：在“双击打开评论区”中独立启用全屏播放扩展，使用当前视频的原生评论入口，并补充评论请求、播放器缩放和输入状态的隔离保护。
-- **首页侧栏入口**：在首页左上角侧栏的“常用功能”中添加模块设置入口，保留原生设置页入口。
-- **屏蔽软件更新**：新增针对客户端自身更新检查和更新弹窗的独立控制，不影响模块的 GitHub 更新入口。
-- **定时关闭／无触控自动关闭**：两项独立实验性开关，默认各 30 分钟，支持填写 1～1440 分钟或选择快捷时长。后台继续计时，开启两项时先到期者生效；尽力结束当前宿主主进程，不等同于系统强行停止，不保证休眠期间准点唤醒。
-- **解除云控（实验性）**：仅适配国内版 `7.4.7.67 / 74767`，解除已核验的评论和弹幕客户端门控，仍遵守用户手动关闭弹幕的选择。切换后需强停重开；不绕过服务端拒绝、登录、禁言或审核，也不伪造网络成功。海外版及未知版本不启用该适配。
-- **宿主闪退记录与单次测试**：模块加载时尽力保存 Java／Kotlin 未捕获异常，下次主进程启动提醒并支持复制日志路径；记录后继续原异常处理链。另提供必须主动确认的单次闪退测试，不自动触发，不记录为持久开关。不承诺捕获 native 崩溃、ANR、系统强杀或严重内存耗尽。
-
-#### 重要修复与优化
-
-- 修复从消息、设置、历史播放等页面返回后底部 Tab 消失，以及底栏刷新后逐项屏蔽失效的问题；暂停只恢复未勾选屏蔽的入口，不强制显示宿主原本隐藏的控件。
-- 优化暂停时顶部频道、菜单和连续播放标题的状态栏／刘海安全区；减少播放／暂停时画面位置变化，并局部修复历史管理删除栏上方的多余留白。
-- 修复启动暂停前短暂出声、临时静音恢复，以及历史手动播放被继续暂停的问题；不更改用户已有音量设置。
-- 修复全屏双击评论无反应、空列表、自动弹键盘及 Release 混淆后的反射失败，保留无法安全定位时的原生行为。
-- 改进海外版下载限制模型和首页遮罩字段查询；海外版不需要的原生绑定路径单独统计，不伪装成查询命中。更新缓存命名空间，保留用户功能配置。
-- 减少视频布局热路径中的反射和重复扫描，并补充查询、播放、底栏、频道及面板回归工具。
-
-以下为 1.0.8 的历史功能说明：除随模块加载启用的闪退记录外，当时新增可选功能默认关闭，并受模块总开关控制；1.0.9 的三项缺省值调整见上节，升级时保留已保存的选择。当前适配基准仍为国内版 `7.4.7.67 / 74767` 和海外版 `7.4.3.32 / 74332`。源码、静态证据、构建和模拟测试不等于两版真机验收，也不保证未来客户端版本兼容。
-
-### 1.0.7 功能补充
-
-- 新增首页顶部频道逐项屏蔽，开启对应频道开关即隐藏，已屏蔽项在暂停时也不恢复。
-- 新增底部 Tab 栏独立整栏隐藏与逐项屏蔽，入口按当前账号实际列表动态发现；不再与基础控件隐藏混用。
-- 新增评论区顶部活动／奖励推广栏屏蔽，不过滤正常用户评论。
-- 新增个人上传视频（PUGC）屏蔽。
-- 新增信息流直播推荐屏蔽，与个人上传视频屏蔽独立控制。
-- 模块界面新增 QQ 频道入口。
-- 设置面板优化为可折叠功能分组，增加展开／收起过渡，调整圆角、间距和底部操作区。
-
-以上为 `1.0.7 / 20261203` 源码的功能补充。屏蔽功能默认关闭，受模块总开关控制；信息流过滤及部分数据入口需重新加载或强停重开后生效。客户端版本、账号下发内容及实际运行环境仍可能影响效果，不代表新增功能均已完成两版真机验收。
-
-### 界面精简
-
-- 隐藏视频页面状态栏。
-- 隐藏顶部、底部基础控件及部分作品信息。
-- 分别隐藏头像与关注、点赞、评论、收藏、分享及相关作品入口。
-- 隐藏首页频道、左侧菜单和搜索入口。
-- 隐藏作品标题、标签、简介等介绍内容。
-- 独立控制弹幕按钮及“全屏观看”入口。
-- 隐藏选集相关控件和视频进度条。
-- 隐藏系统手势导航提示条。
-- 暂停视频时临时恢复被隐藏的控件。
-- 对支持的界面控件设置透明度。
-
-### 播放与手势
-
-- 自动选择当前视频支持的最高画质。
-- 隐藏画质切换提示。
-- 设置默认播放倍速，并提供手动倍速优先相关设置。
-- 将双击操作调整为打开评论区。
-- 禁用下拉刷新，或拦截屏幕顶部区域的下滑手势。
-- 支持横屏自动全屏。
-
-### 内容与账号
-
-- 拦截已适配的广告层、金宝箱和悬浮挂件。
-- 提供已适配的 VIP 状态相关 Hook。
-- 控制 VIP 图标相关显示逻辑。
-
-> VIP 状态相关功能依赖客户端实现和实际环境，不保证能够改变服务端权益或在所有版本中生效。
-
-### 其他功能
-
-- OLED 亮度相关处理。
-- 通知栏快捷控制。
-- 自定义下载数量限制。
-- 在红果原生设置页中添加模块入口。
-- 对部分混淆目标进行自动查询、校验和缓存。
-
-> 部分功能属于实验性功能，可能受到客户端版本、设备系统或运行环境影响。
-
----
-
-## 环境要求
-
-- Android 10 或更高版本。
-- 支持 **libxposed API 102** 的 Xposed / LSPosed 环境。
-- 已安装国内版或海外版红果客户端。
-- 已在框架管理器中启用模块，并勾选对应作用域。
-
----
-
-## 安装与使用
-
-1. 前往 [Releases](https://github.com/KEJIYUNB/hongguo/releases)，查看并下载可安装的发布版本。
-2. 安装 APK。
-3. 在支持 libxposed API 102 的 Xposed / LSPosed 管理器中启用模块。
-4. 根据使用的客户端勾选对应作用域：
-   - 国内版：`com.phoenix.read`
-   - 海外版：`com.phoenix.read.oversea.gp`
-5. 强行停止红果客户端，然后重新打开。
-6. 打开模块设置面板，或从红果原生设置页、首页左上角侧栏“常用功能”的模块入口进入。
-7. 开启模块总开关，再按需开启其他功能。
-
-> 发布页面是否存在可下载的 APK，以页面实际内容为准。未签名 APK 需要签名后才能安装。
-
----
-
-## 横屏自动全屏
-
-使用前请确认：
-
-1. 设备具有可用的方向传感器；手机系统的**自动旋转**开关不是本功能的触发前提。
-2. 模块总开关和**横屏自动全屏**功能均已开启。
-3. 当前客户端版本与源码中对应的目标版本匹配。
-4. 自动查询已找到所需入口。
-5. 当前视频和页面支持客户端原生横屏。
-
-功能启用后，横放设备时，模块会在符合条件的情况下尝试进入客户端原生横屏页面；竖起设备时，会尝试退出由该功能自动进入的横屏页面。模块不会为了填满屏幕而强制拉伸竖版视频。
-
-系统锁定旋转时仍可尝试自动切换，本功能不修改系统自动旋转设置。应用处于后台、设备处于分屏／画中画、方向数据不可用或原生视频不支持横屏时，不强行切换。手动进入的全屏页面不由自动退出逻辑接管，具体效果仍需在实际设备上验证。
-
----
-
-## 常见问题
-
-### 模块启用后没有效果？
-
-请检查框架是否支持 libxposed API 102、模块是否启用、客户端作用域是否正确，以及模块总开关和对应功能开关是否开启。完成设置后，强行停止客户端并重新打开。
-
-### 为什么部分功能没有生效？
-
-客户端版本变化、页面结构差异或目标查询失败，都可能导致个别功能失效。请先检查客户端版本和模块日志。
-
-### 为什么找不到红果原生设置页的模块入口？
-
-原生设置页结构可能随客户端版本变化。请确认模块已启用、作用域正确，并尝试从模块自身界面进入设置。
-
-### 为什么横屏自动全屏没有触发？
-
-请检查方向传感器、模块总开关、功能开关、客户端版本，以及当前视频是否支持原生横屏。系统自动旋转开关不是必要条件；所需目标未找到、窗口无焦点或设备处于不适用的窗口状态时，也可能不会触发。若使用 NPatch，先排除同时通过 LSPosed 重复注入本模块。
-
-### 为什么 APK 无法安装？
-
-未签名 APK 需要先签名。如果设备上已安装使用其他密钥签名的同包名版本，也可能无法直接覆盖安装。
-
----
-
-## 从源码构建与验证
-
-需要 JDK 17 或兼容版本、Android SDK Platform 36，以及网络可访问的 Gradle／Maven 依赖。推荐使用项目自带的 Gradle Wrapper。
-
-```bash
-chmod +x gradlew
-./gradlew assembleRelease --no-daemon
+# 红果综合模块 · Zygisk 版
+
+把 `KEJIYUNB/hongguo`（libxposed API 102 模块）改成**不依赖 LSPosed** 的 Zygisk 模块：
+原生注入器把模块 dex 塞进红果进程，再用 Pine 提供 ART Java hook，模块业务代码一行没改。
+
+## 结构
+
+```
+hongguo-zygisk/
+├── jni/                  原生 Zygisk 注入器（Zygisk API v5）
+│   ├── main.cpp          preAppSpecialize 读文件 → postAppSpecialize 复制到应用 cache → 载入 dex
+│   ├── zygisk.hpp        官方头文件
+│   └── CMakeLists.txt
+├── bridge/               桥接层（打成 bridge.dex）
+│   ├── ZygiskBridge.java 原生入口，等 Application attach
+│   ├── HostLauncher.java 合并 ClassLoader 载入 module.dex，反射驱动 MainHook 三个回调
+│   ├── Params.java       libxposed 生命周期参数对象
+│   └── ZygiskFramework.java  XposedInterface → Pine 的实现（hook / Chain / HookHandle）
+├── module/               Magisk 模块文件（module.prop / customize.sh）
+├── build.sh              一条命令出 zip
+└── .github/workflows/build-zygisk.yml
 ```
 
-使用 `ANDROID_HOME`／`ANDROID_SDK_ROOT` 指定 SDK，或在本机创建不提交的 `local.properties`。构建产物位于 `app/build/outputs/apk/release/`；没有本地签名配置时生成未签名 Release APK，需要签名后才能安装。
+## 用起来
 
-如需沿用自己的发布证书，将 `keystore.properties.example` 复制为 `keystore.properties`，在本机填写证书路径、别名和密码。不要提交实际证书或密码，也不要用新的证书替换已有安装所用证书。仓库提供 GitHub Actions 构建流程；默认不含私有签名资料。若自行配置 CI 签名，请在 GitHub Settings → Secrets and variables → Actions 添加机密和变量，不要把密钥写入源码或工作流。
+1. 把这个目录整个放进你的仓库根目录，`.github/workflows/build-zygisk.yml` 也放到仓库根的 `.github/workflows/`。
+2. push 或手动跑 `Build Zygisk module`，下载 `hongguo-zygisk` 制品。
+3. 刷入 zip，重启。日志：`adb logcat -s HongguoZygisk`。
 
-### 源码回归工具
+本地构建：
 
-```bash
-python3 tools/verify_query_coverage.py
-python3 tools/run_query_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_startup_update_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_bottom_tab_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_home_channel_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_cloud_unlock_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_panel_ui_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_mine_sidebar_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_mine_cards_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_quality_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_ui_refresh_regression.py --gradle-cache "$HOME/.gradle"
-python3 tools/run_auto_fullscreen_regression.py --gradle-cache "$HOME/.gradle"
+```sh
+bash hongguo-zygisk/build.sh   # 需要 ANDROID_HOME（platform + build-tools + ndk）
 ```
 
-`--gradle-cache` 需指向已有对应编译依赖的 Gradle 用户目录。面板测试使用 JVM／Robolectric，不会安装或主动启动客户端；单次闪退测试在模拟环境运行，不会主动使手机上的客户端崩溃。
+## 只有 arm64
 
-### 适配原包校验
+`module.prop` 与 `zygisk/` 只出 `arm64-v8a`。红果是 64 位包，够用。
 
-`analysis-targets.json` 保存当前适配包名、版本和 SHA-256，不包含第三方 APK。需要运行原包证据脚本时，在本机 `analysis-apks/` 放置具有合法来源且哈希匹配的原包，文件名以清单中的 `sourcePath` 为准，再运行：
+## 三个必须知道的限制
 
-```bash
-python3 tools/verify_analysis_targets.py --aapt2 /path/to/aapt2
-```
-
-这些 APK 和分析缓存均已加入忽略规则。源码构建不要求提供宿主原包；缺失或哈希不符时不要拿旧 DEX 缓存替代，也不要为了通过校验自动刷新白名单。
-
-本仓库保留应用源码、资源、Gradle Wrapper、构建配置及回归／证据脚本，排除签名资料、访问令牌、本机 SDK 配置、构建产物、IDE 缓存和第三方反编译 DEX。现有 GPL-3.0 许可证保持不变。
-
----
-
-## 免责声明
-
-> 本项目仅供学习与技术交流使用。
->
-> 使用模块可能受到客户端更新、设备环境或相关服务规则影响。请自行了解并遵守适用的法律法规及服务条款，使用前注意备份重要数据，并自行承担使用风险。
-
----
-
-<div align="center">
-
-**感谢使用。**
-
-[GitHub](https://github.com/KEJIYUNB/hongguo) ·
-[Releases](https://github.com/KEJIYUNB/hongguo/releases) ·
-[Telegram](https://t.me/Kmodify)
-
-</div>
+- **hook 后端是 Pine**（`top.canyie.pine:core:0.3.0`），官方支持到 Android 15。Android 16/17 上
+  要换成 LSPlant：只需替换 `ZygiskFramework.java` 里 `Pine.hook(...)` 那一处，其余代码不动。
+- **hook 时机**：Zygisk 的 `postAppSpecialize` 里还没有 Application，所以 `ZygiskBridge`
+  轮询到 Application attach 后才装 hook。Application 构造、`attachBaseContext` 内的调用可能漏。
+- **不要和 LSPosed 版同时开**：两套 hook 叠加会出现重复改写，先关掉 LSPosed 里的红果作用域。
