@@ -1,1 +1,6 @@
-
+id=hongguo_zygisk
+name=红果综合模块 (Zygisk)
+version=1.0.0
+versionCode=1
+author=KEJIYUNB / Zygisk port
+description=红果短剧界面精简与播放优化。Zygisk 注入，无需 LSPosed。目标：com.phoenix.read / com.phoenix.read.oversea.gp
