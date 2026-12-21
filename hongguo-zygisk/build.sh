@@ -44,8 +44,10 @@ javac -encoding UTF-8 -source 8 -target 8 -nowarn \
   -d "$OUT/classes" \
   $(find "$HERE/bridge" -name '*.java')
 
+# d8 不接受目录作为输入，必须显式列出每个 .class
+mapfile -t BRIDGE_CLASSES < <(find "$OUT/classes" -name '*.class')
 "$D8" --release --min-api 29 --lib "$ANDROID_JAR" --output "$OUT/dex" \
-  "$OUT/classes" "$LIBXPOSED" "$OUT/pine/classes.jar"
+  "${BRIDGE_CLASSES[@]}" "$LIBXPOSED" "$OUT/pine/classes.jar"
 
 echo "==> 4/5 交叉编译 Zygisk 库"
 cmake -S "$HERE/jni" -B "$OUT/native" \
